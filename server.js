@@ -56,6 +56,43 @@ app.get("/lessons", async function(request, response) {
     response.json(lesson);
 });
 
+
+app.post("/orders", async function(request, response) {
+    var order = request.body;
+
+    var orderCollection = db.collection("order");
+    var result = await orderCollection.insertOne(order);
+
+    response.json({
+        message: "Order saved successfully",
+        orderId: result.insertedId
+    });
+});
+
+
+app.put("/lessons/:id", async function(request, response) {
+    var lessonId = Number(request.params.id);
+
+    var lessonCollection = db.collection("lesson");
+
+    var result = await lessonCollection.updateOne(
+        { id: lessonId },
+        { $set: request.body }
+    );
+
+    if (result.matchedCount === 0) {
+        response.status(404).json({
+            message: "Error: Lesson not found"
+        });
+    } else {
+        response.json({
+            message: "Lesson updated"
+        });
+    }
+});
+
+
+
 app.use(function(request, response, next) {
     response.status(404).send("Error: Page unavailable");
 });
